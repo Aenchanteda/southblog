@@ -2,13 +2,22 @@
 import { getCollection } from 'astro:content';
 import PostList from '../../components/PostList.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { byLessonOrder, getEntrySlug, getOrderLabel, isBciEntry, isPublished } from '../../lib/content';
+import { byLessonOrder, getEntrySlug, getOrderLabel, isBciEntry, isBciLesson, isPublished } from '../../lib/content';
 
 const posts = (await getCollection('blog'))
   .filter(isPublished)
   .filter(isBciEntry)
   .sort(byLessonOrder);
-const items = posts.map((entry, index) => ({
+const upcoming = [
+  { number: 14, topic: '12 月 29 日　周景峰 · 认知神经编码与脑机接口' },
+  { number: 15, topic: '1 月 5 日　眭亚楠 · 具身智能和机器人控制' },
+  { number: 16, topic: '1 月 12 日　鲍平磊 · 神经大数据和视觉编解码' },
+].filter(({ number }) => !posts.some((post) => isBciLesson(post) && post.data.order === number));
+
+const related = posts.filter((entry) => !isBciLesson(entry)).map((entry) => ({
+  href: `/blog/${getEntrySlug(entry)}`, title: entry.data.title, date: entry.data.pubDate,
+}));
+const items = posts.filter(isBciLesson).map((entry, index) => ({
   href: `/blog/${getEntrySlug(entry)}`,
   title: entry.data.title,
   date: entry.data.pubDate,
@@ -20,7 +29,15 @@ const items = posts.map((entry, index) => ({
   <p class="post-back"><a href="/">← 返回首页</a></p>
   <header class="list-header">
     <h1>脑机接口</h1>
-    <p>脑机接口课程笔记与相关文章，按课程顺序排列。</p>
+    <p>《脑机接口原理、技术与应用》课堂笔记，按授课顺序阅读。</p>
   </header>
   <PostList items={items} variant="ordered" />
+  {upcoming.length > 0 && <section class="year-group">
+    <h2>后续课程</h2>
+    {upcoming.map(({ number, topic }) => <p>第 {number} 讲　{topic}</p>)}
+  </section>}
+  {related.length > 0 && <section class="year-group">
+    <h2>延伸阅读</h2>
+    <PostList items={related} />
+  </section>}
 </BaseLayout>

@@ -2,7 +2,7 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import ArticleView from '../../components/ArticleView.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { adjacentLinks, byLessonOrder, byOldest, getEntrySlug, isBciEntry, isPublished } from '../../lib/content';
+import { adjacentLinks, isBciLesson, byLessonOrder, byOldest, getEntrySlug, isBciEntry, isPublished } from '../../lib/content';
 
 type Entry = CollectionEntry<'blog'>;
 
@@ -20,9 +20,9 @@ const isBci = isBciEntry(post);
 const sectionLabel = isBci ? '脑机接口' : '博客';
 const sectionHref = isBci ? '/bci' : '/blog';
 const published = (await getCollection('blog')).filter(isPublished);
-const series = (isBci ? published.filter(isBciEntry) : published.filter((entry) => !isBciEntry(entry))).sort(
-  isBci ? byLessonOrder : byOldest,
-);
+const series = isBci
+  ? published.filter((entry) => isBciEntry(entry) && isBciLesson(entry) === isBciLesson(post)).sort(byLessonOrder)
+  : published.filter((entry) => !isBciEntry(entry)).sort(byOldest);
 const { prev, next } = adjacentLinks(series, post.id, (entry) => `/blog/${getEntrySlug(entry)}`);
 ---
 
@@ -31,6 +31,7 @@ const { prev, next } = adjacentLinks(series, post.id, (entry) => `/blog/${getEnt
     title={post.data.title}
     description={post.data.description}
     pubDate={post.data.pubDate}
+    courseNote={isBciLesson(post)}
     sectionLabel={sectionLabel}
     sectionHref={sectionHref}
     tags={post.data.tags}

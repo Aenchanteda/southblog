@@ -4,11 +4,11 @@ import PostList, { type PostListItem } from '../components/PostList.astro';
 import SearchBox from '../components/SearchBox.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../site.config';
-import { byLessonOrder, byNewest, getEntrySlug, getOrderLabel, isBciEntry, isPublished, type ArticleEntry } from '../lib/content';
+import { byBciOrder, isBciLesson, byLessonOrder, byNewest, getEntrySlug, getOrderLabel, isBciEntry, isPublished, type ArticleEntry } from '../lib/content';
 
 const blogPosts = (await getCollection('blog')).filter(isPublished);
 const notesPosts = (await getCollection('notes')).filter(isPublished);
-const bciPosts = blogPosts.filter(isBciEntry).sort(byLessonOrder);
+const bciPosts = blogPosts.filter(isBciEntry).sort(byBciOrder);
 const aiPharmaPosts = (await getCollection('aiPharma')).filter(isPublished).sort(byLessonOrder);
 const genomicsPosts = (await getCollection('genomics')).filter(isPublished).sort(byLessonOrder);
 const immunologyPosts = (await getCollection('immunology')).filter(isPublished).sort(byLessonOrder);
@@ -42,7 +42,7 @@ const topicSections = [
     title: '脑机接口',
     href: '/bci',
     items: bciPosts.map((entry, index) =>
-      toItem(entry, `/blog/${getEntrySlug(entry)}`, getOrderLabel(entry, index), entry.data.title)
+      toItem(entry, `/blog/${getEntrySlug(entry)}`, isBciLesson(entry) ? getOrderLabel(entry, index) : '专题', entry.data.title)
     ),
   },
   {

@@ -49,6 +49,15 @@ export function byLessonOrder(a: ArticleEntry, b: ArticleEntry) {
   return (a.data.order ?? Number.MAX_SAFE_INTEGER) - (b.data.order ?? Number.MAX_SAFE_INTEGER) || byOldest(a, b);
 }
 
+/** Keep course notes in timetable order without numbering the related articles as lessons. */
+export function isBciLesson(entry: ArticleEntry) {
+  return isBciEntry(entry) && entry.data.order !== undefined && /^第\d+节笔记/.test(entry.data.title);
+}
+
+export function byBciOrder(a: ArticleEntry, b: ArticleEntry) {
+  return Number(isBciLesson(b)) - Number(isBciLesson(a)) || byLessonOrder(a, b);
+}
+
 export function isPublished(entry: ArticleEntry) {
   return !entry.data.draft;
 }
